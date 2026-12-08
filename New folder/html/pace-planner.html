@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A custom race pace planner for setting a goal time and exploring even, negative-split, and positive-split strategies.">
+  <title>Race Pace Planner | Noah Thompson</title>
+  <style>
+    :root { color-scheme: light; --ink: #202a27; --muted: #66736a; --paper: #f3f2ec; --card: #fffefa; --green: #25493e; --deep: #1d3831; --line: #dce1d8; --mint: #e4ede3; --orange: #d98454; --serif: Georgia, 'Times New Roman', serif; --sans: 'Segoe UI', Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--sans); }
+    a { color: var(--green); }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+    .topbar { border-bottom: 1px solid var(--line); background: rgb(243 242 236 / 94%); }
+    .topbar-inner, main, footer { width: min(960px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { color: var(--deep); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-decoration: none; }
+    .back-link { font-size: 12px; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    main { padding-block: 50px 74px; }
+    .eyebrow { margin: 0 0 10px; color: #668071; font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 12px; color: var(--deep); font: 600 clamp(38px, 6vw, 60px)/1.08 var(--serif); letter-spacing: -.03em; }
+    .intro { max-width: 670px; margin-bottom: 28px; color: var(--muted); font-size: 15px; }
+    .planner-card { padding: clamp(20px, 5vw, 38px); background: var(--card); border: 1px solid var(--line); box-shadow: 0 14px 40px rgb(31 51 41 / 6%); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend, .field-label { display: block; margin-bottom: 8px; color: var(--deep); font-size: 12px; font-weight: 700; }
+    .distance-row, .time-row { display: flex; gap: 10px; }
+    input, select { min-width: 0; height: 45px; padding: 0 12px; border: 1px solid #cbd4cb; border-radius: 3px; background: white; color: var(--ink); font: inherit; }
+    input[type=number] { width: 100%; }
+    .distance-row select { width: 92px; flex: 0 0 92px; }
+    .time-row input { width: 100%; }
+    .input-hint { display: block; margin-top: 6px; color: #7d877f; font-size: 10px; }
+    .strategy-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .split-strength-control { grid-column: 1 / -1; }
+    .strength-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .strength-heading label { color: var(--deep); font-size: 12px; font-weight: 700; }
+    .strength-heading output { color: var(--green); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    input[type=range] { width: 100%; height: auto; margin: 8px 0 0; padding: 0; border: 0; accent-color: var(--green); background: transparent; cursor: pointer; }
+    .split-strength-control.is-disabled { opacity: .58; }
+    .strategy-option { position: relative; }
+    .strategy-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .strategy-option label { display: block; height: 100%; min-height: 86px; padding: 12px; border: 1px solid #d3dbd2; border-radius: 3px; cursor: pointer; }
+    .strategy-option label strong { display: block; margin-bottom: 3px; color: var(--deep); font-size: 12px; }
+    .strategy-option label span { display: block; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .strategy-option input:checked + label { border-color: var(--green); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green); }
+    .strategy-option input:focus-visible + label { outline: 3px solid var(--orange); outline-offset: 3px; }
+    .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+    button { min-height: 43px; padding: 0 17px; border: 1px solid var(--green); border-radius: 3px; background: var(--green); color: white; font: 700 12px var(--sans); cursor: pointer; }
+    button:hover { background: var(--deep); }
+    button.secondary { border-color: #cbd4cb; background: white; color: var(--green); }
+    button.secondary:hover { background: var(--mint); }
+    .button-help { flex-basis: 100%; margin: 0; color: #7d877f; font-size: 10px; }
+    .result-section { margin-top: 26px; }
+    .result-banner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 23px; background: var(--deep); color: white; }
+    .result-banner p { margin: 0 0 4px; color: #c5d3c7; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .result-banner strong { display: block; font: 600 clamp(26px, 5vw, 40px)/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+    .result-banner .pace-label { color: #c5d3c7; font-size: 11px; text-align: right; }
+    .result-banner .pace-label strong { color: white; font: 700 18px var(--sans); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 1px; background: var(--line); border: 1px solid var(--line); }
+    .stat { padding: 14px 16px; background: var(--card); }
+    .stat span { display: block; color: var(--muted); font-size: 10px; }
+    .stat strong { color: var(--green); font: 700 16px var(--sans); font-variant-numeric: tabular-nums; }
+    .splits-header { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 25px 0 10px; }
+    .splits-header h2 { margin: 0; color: var(--deep); font: 600 27px var(--serif); }
+    .splits-header p { margin: 0; color: var(--muted); font-size: 10px; text-align: right; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; background: var(--card); font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid #e6e9e3; text-align: right; white-space: nowrap; }
+    th { background: #edf1ea; color: #5f6e63; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    th:first-child, td:first-child { text-align: left; }
+    td { color: #46544b; font-size: 12px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr.finish-row td { background: #f6f3e9; color: var(--deep); font-weight: 700; }
+    .result-note { margin: 10px 0 0; color: #788279; font-size: 10px; }
+    [hidden] { display: none !important; }
+    .page-footer { padding-block: 17px 22px; border-top: 1px solid var(--line); color: #7d877f; font-size: 10px; text-align: center; }
+    @media (max-width: 650px) { .form-grid { grid-template-columns: 1fr; gap: 18px; } .strategy-row { grid-template-columns: 1fr; } .strategy-option label { min-height: 0; } .stats-grid { grid-template-columns: 1fr; } .result-banner { align-items: flex-start; flex-direction: column; gap: 10px; } .result-banner .pace-label { text-align: left; } .splits-header { align-items: flex-start; flex-direction: column; } .splits-header p { text-align: left; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="topbar-inner"><a class="brand" href="../index.html">NOAH THOMPSON · RUNNING</a><a class="back-link" href="scratch.html">← Back to my running story</a></div></header>
+  <main>
+    <p class="eyebrow">A small interactive project</p>
+    <h1>Race pace planner</h1>
+    <p class="intro">Choose a distance, set a finish goal, pick an even, negative, or positive split, and control how large the time difference between your two halves should be.</p>
+
+    <section class="planner-card" aria-label="Race goal settings">
+      <form id="planner-form">
+        <div class="form-grid">
+          <fieldset>
+            <label class="field-label" for="distance">Race distance</label>
+            <div class="distance-row"><input id="distance" name="distance" type="number" min="0.1" max="500" step="0.1" value="26.2" required><select id="unit" name="unit" aria-label="Distance unit"><option value="mi">miles</option><option value="km">kilometers</option></select></div>
+            <span class="input-hint">Use any distance from a short race to an ultra.</span>
+          </fieldset>
+          <fieldset>
+            <span class="field-label">Goal finish time</span>
+            <div class="time-row"><input id="hours" name="hours" type="number" min="0" max="999" step="1" value="3" aria-label="Goal hours" required><input id="minutes" name="minutes" type="number" min="0" max="59" step="1" value="26" aria-label="Goal minutes" required><input id="seconds" name="seconds" type="number" min="0" max="59" step="1" value="58" aria-label="Goal seconds" required></div>
+            <span class="input-hint">Hours · minutes · seconds</span>
+          </fieldset>
+          <fieldset style="grid-column: 1 / -1">
+            <legend>Pacing strategy</legend>
+            <div class="strategy-row">
+              <div class="strategy-option"><input id="even" type="radio" name="strategy" value="even" checked><label for="even"><strong>Even effort</strong><span>Same pace in both halves. A steady, simple target.</span></label></div>
+              <div class="strategy-option"><input id="negative" type="radio" name="strategy" value="negative"><label for="negative"><strong>Negative split</strong><span>Run the second half faster. Choose how much faster below.</span></label></div>
+              <div class="strategy-option"><input id="positive" type="radio" name="strategy" value="positive"><label for="positive"><strong>Positive split</strong><span>Run the first half faster. Choose how much faster below.</span></label></div>
+            </div>
+          </fieldset>
+          <fieldset id="split-strength-control" class="split-strength-control">
+            <div class="strength-heading">
+              <label for="split-strength">Difference between half times</label>
+              <output id="split-strength-output" for="split-strength">1%</output>
+            </div>
+            <input id="split-strength" name="split-strength" type="range" min="0" max="5" step="0.5" value="1" aria-describedby="split-strength-help">
+            <span class="input-hint" id="split-strength-help">The percentage is the gap between half times as a share of your goal time. 0% means equal halves. Choose a split strategy above to adjust this.</span>
+          </fieldset>
+        </div>
+        <div class="button-row">
+          <button type="submit">Build my split plan</button>
+          <button class="secondary" type="button" data-preset="slc">Load my SLC time</button>
+          <button class="secondary" type="button" data-preset="anchorage">Load my Anchorage time</button>
+          <p class="button-help">The two preset buttons use Noah's marathon results as sample goal times.</p>
+        </div>
+      </form>
+      <p id="error-message" role="alert" style="margin: 14px 0 0; color: #a34332; font-size: 12px" hidden></p>
+    </section>
+
+    <section id="results" class="result-section" aria-live="polite" hidden>
+      <div class="result-banner"><div><p>Goal finish</p><strong id="finish-output">—</strong></div><div class="pace-label">Average pace<strong id="average-output">—</strong></div></div>
+      <div class="stats-grid">
+        <div class="stat"><span>First half target</span><strong id="first-half-output">—</strong></div>
+        <div class="stat"><span>Second half target</span><strong id="second-half-output">—</strong></div>
+        <div class="stat"><span>Strategy</span><strong id="strategy-output">—</strong></div>
+      </div>
+      <div class="splits-header"><h2>Checkpoint targets</h2><p id="split-caption">Cumulative time and pace at each mark</p></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Distance</th><th scope="col">Target time</th><th scope="col">Segment pace</th></tr></thead><tbody id="split-rows"></tbody></table></div>
+      <p class="result-note">These are planning targets calculated from the goal time and selected pacing pattern. Real race conditions can change how a pace feels.</p>
+    </section>
+  </main>
+  <footer class="page-footer">Built as a one-page interactive race-planning app · <a href="scratch.html">Return to the running story</a></footer>
+
+  <script>
+    const form = document.getElementById('planner-form');
+    const distanceField = document.getElementById('distance');
+    const unitField = document.getElementById('unit');
+    const errorMessage = document.getElementById('error-message');
+    const results = document.getElementById('results');
+    const splitRows = document.getElementById('split-rows');
+    const splitStrengthField = document.getElementById('split-strength');
+    const splitStrengthOutput = document.getElementById('split-strength-output');
+    const splitStrengthControl = document.getElementById('split-strength-control');
+    const formatClock = (totalSeconds) => {
+      const rounded = Math.max(0, Math.round(totalSeconds));
+      const hours = Math.floor(rounded / 3600);
+      const minutes = Math.floor((rounded % 3600) / 60);
+      const seconds = rounded % 60;
+      return [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
+    };
+    const formatPace = (secondsPerUnit) => {
+      const rounded = Math.max(0, Math.round(secondsPerUnit));
+      const minutes = Math.floor(rounded / 60);
+      const seconds = rounded % 60;
+      return `${minutes}:${String(seconds).padStart(2, '0')}`;
+    };
+    const selectedStrategy = () => document.querySelector('input[name="strategy"]:checked').value;
+
+    function updateSplitStrengthControl() {
+      const strategy = selectedStrategy();
+      const strength = Number(splitStrengthField.value);
+      const strengthLabel = Number.isInteger(strength) ? `${strength}%` : `${strength.toFixed(1)}%`;
+      splitStrengthOutput.textContent = strengthLabel;
+      splitStrengthField.disabled = strategy === 'even';
+      splitStrengthControl.classList.toggle('is-disabled', strategy === 'even');
+    }
+
+    function createPlan(event) {
+      if (event) event.preventDefault();
+      errorMessage.hidden = true;
+      const distance = Number(distanceField.value);
+      const hours = Number(document.getElementById('hours').value);
+      const minutes = Number(document.getElementById('minutes').value);
+      const seconds = Number(document.getElementById('seconds').value);
+      const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+      if (!Number.isFinite(distance) || distance <= 0 || distance > 500 || totalSeconds <= 0 || !Number.isInteger(hours) || !Number.isInteger(minutes) || !Number.isInteger(seconds) || minutes < 0 || minutes > 59 || seconds < 0 || seconds > 59 || hours < 0) {
+        errorMessage.textContent = 'Enter a positive distance and a valid finish time. Minutes and seconds must be between 0 and 59.';
+        errorMessage.hidden = false;
+        results.hidden = true;
+        return;
+      }
+
+      const strategy = selectedStrategy();
+      const strength = strategy === 'even' ? 0 : Number(splitStrengthField.value);
+      const halfGap = strength / 200;
+      const firstShare = strategy === 'negative' ? 0.5 + halfGap : strategy === 'positive' ? 0.5 - halfGap : 0.5;
+      const firstHalfSeconds = totalSeconds * firstShare;
+      const secondHalfSeconds = totalSeconds - firstHalfSeconds;
+      const halfway = distance / 2;
+      const firstPace = firstHalfSeconds / halfway;
+      const secondPace = secondHalfSeconds / halfway;
+      const averagePace = totalSeconds / distance;
+      const unit = unitField.value;
+      const strengthLabel = Number.isInteger(strength) ? `${strength}%` : `${strength.toFixed(1)}%`;
+      const strategyLabel = strategy === 'even' || strength === 0
+        ? 'Even effort'
+        : `${strategy === 'negative' ? 'Negative split' : 'Positive split'} · ${strengthLabel} gap`;
+
+      document.getElementById('finish-output').textContent = formatClock(totalSeconds);
+      document.getElementById('average-output').textContent = `${formatPace(averagePace)} / ${unit}`;
+      document.getElementById('first-half-output').textContent = formatClock(firstHalfSeconds);
+      document.getElementById('second-half-output').textContent = formatClock(secondHalfSeconds);
+      document.getElementById('strategy-output').textContent = strategyLabel;
+      document.getElementById('split-caption').textContent = `Cumulative target time and segment pace · every ${unit === 'mi' ? 'mile' : '5 km'} plus finish`;
+
+      splitRows.replaceChildren();
+      const step = unit === 'mi' ? 1 : 5;
+      const checkpoints = [];
+      for (let mark = step; mark < distance - 0.0001; mark += step) checkpoints.push(mark);
+      if (!checkpoints.length || Math.abs(checkpoints[checkpoints.length - 1] - distance) > 0.0001) checkpoints.push(distance);
+      let previousMark = 0;
+      checkpoints.forEach((mark) => {
+        const distanceCovered = Math.min(mark, distance);
+        const elapsed = distanceCovered <= halfway
+          ? firstPace * distanceCovered
+          : firstHalfSeconds + secondPace * (distanceCovered - halfway);
+        const segmentDistance = distanceCovered - previousMark;
+        const segmentPace = (elapsed - (previousMark <= halfway
+          ? firstPace * previousMark
+          : firstHalfSeconds + secondPace * (previousMark - halfway))) / segmentDistance;
+        const row = document.createElement('tr');
+        if (Math.abs(distanceCovered - distance) < 0.0001) row.className = 'finish-row';
+        const distanceCell = document.createElement('td');
+        const timeCell = document.createElement('td');
+        const paceCell = document.createElement('td');
+        distanceCell.textContent = Math.abs(distanceCovered - distance) < 0.0001 ? `Finish · ${distanceCovered.toFixed(1)} ${unit}` : `${Number.isInteger(distanceCovered) ? distanceCovered : distanceCovered.toFixed(1)} ${unit}`;
+        timeCell.textContent = formatClock(elapsed);
+        paceCell.textContent = `${formatPace(segmentPace)} / ${unit}`;
+        row.append(distanceCell, timeCell, paceCell);
+        splitRows.append(row);
+        previousMark = distanceCovered;
+      });
+      results.hidden = false;
+    }
+
+    form.addEventListener('submit', createPlan);
+    document.querySelectorAll('[data-preset]').forEach((button) => {
+      button.addEventListener('click', () => {
+        distanceField.value = '26.2';
+        unitField.value = 'mi';
+        document.getElementById('hours').value = button.dataset.preset === 'slc' ? '4' : '3';
+        document.getElementById('minutes').value = button.dataset.preset === 'slc' ? '24' : '26';
+        document.getElementById('seconds').value = '58';
+        document.getElementById(button.dataset.preset === 'slc' ? 'even' : 'negative').checked = true;
+        updateSplitStrengthControl();
+        createPlan();
+      });
+    });
+    form.addEventListener('change', (event) => {
+      if (event.target.name === 'strategy') updateSplitStrengthControl();
+      if (!results.hidden) createPlan();
+    });
+    splitStrengthField.addEventListener('input', () => {
+      updateSplitStrengthControl();
+      if (!results.hidden) createPlan();
+    });
+    updateSplitStrengthControl();
+    createPlan();
+  </script>
+</body>
+</html>

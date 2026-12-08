@@ -1,0 +1,189 @@
+body {
+  margin: 0;
+  background-color: #eaf3f6;
+  color: #283943;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.site-nav {
+  padding: 14px 20px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #d4e0e5;
+  text-align: center;
+}
+
+.site-nav a {
+  display: inline-block;
+  margin: 0 10px;
+  color: #174a68;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.site-nav a:hover,
+.back-top a:hover {
+  text-decoration: underline;
+}
+
+.title {
+  padding: 28px 20px 18px;
+  color: #173d68;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #527887;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.title h1 {
+  margin: 0;
+  font-size: 42px;
+}
+
+.intro {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+
+.page-content {
+  width: 90%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.page-content section {
+  margin: 20px 0;
+  padding: 22px;
+  background-color: #ffffff;
+  border: 1px solid #d7e2e6;
+  border-radius: 6px;
+}
+
+.section-title {
+  margin: 0 0 10px;
+  color: #174a68;
+  font-size: 24px;
+}
+
+.timeline-title {
+  margin-top: 24px;
+}
+
+.page-content ol {
+  padding-left: 28px;
+}
+
+.heading {
+  margin: 14px 0 4px;
+  color: #263e50;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.items {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-style: italic;
+}
+
+.items ul {
+  margin-top: 4px;
+}
+
+.photo-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+
+.photo-card {
+  flex: 1 1 280px;
+  max-width: 480px;
+  margin: 0;
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+
+.photo-card figcaption {
+  margin-top: 7px;
+  color: #586a73;
+  font-size: 14px;
+  text-align: center;
+}
+
+.video-frame {
+  max-width: 800px;
+  aspect-ratio: 16 / 9;
+  margin: 14px auto 0;
+}
+
+.video-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tableauPlaceholder {
+  max-width: 900px;
+  margin: 14px auto 0;
+  overflow: hidden;
+}
+
+.source-note {
+  color: #586a73;
+  font-size: 13px;
+}
+
+.app-link {
+  display: inline-block;
+  padding: 9px 15px;
+  border-radius: 4px;
+  background-color: #245773;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.app-link:hover {
+  background-color: #173d53;
+}
+
+.back-top {
+  padding: 8px 0 22px;
+  text-align: center;
+}
+
+.back-top a {
+  color: #174a68;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .site-nav a {
+    margin: 3px 7px;
+  }
+
+  .title h1 {
+    font-size: 34px;
+  }
+
+  .page-content {
+    width: calc(100% - 24px);
+  }
+
+  .page-content section {
+    padding: 17px;
+  }
+}
